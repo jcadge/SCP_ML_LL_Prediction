@@ -18,3 +18,4 @@ Linear_Abs_Dipole_Density, Max_HOMO, Hole_Tunneling_Barrier, Through_Bond_Coupli
 Linear_Abs_Dipole_Density, Max_HOMO, Hole_Tunneling_Barrier, LPP
 Linear_Abs_Dipole_Density, Max_HOMO, Through_Bond_Coupling, LPP
 Max_HOMO, Hole_Tunneling_Barrier, Through_Bond_Coupling, LPP
+Max_HOMO, Hole_Tunneling_Barrier, Through_Bond_Coupling, LPP, Linear_Abs_Dipole_Density, Repeat_Unit_Length, Num_Monomers
