@@ -164,7 +164,7 @@ def planarity_persistence_length(path_to_data, features_df) -> pd.DataFrame:
 def main():
     DATA_DIR = Path("./data")
 
-    df = generate_dataframe(DATA_DIR / 'Computed_LL.txt')
+    df = generate_dataframe(DATA_DIR / 'computed_LL.txt')
 
     dipoles = read_features(DATA_DIR / 'dipole.txt')
     flatness = read_features(DATA_DIR / 'flatness.txt')
