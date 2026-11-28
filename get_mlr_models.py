@@ -53,9 +53,6 @@ def plot_model(y_train, y_train_pred, y_val, y_val_pred, y_test, y_test_pred, fs
 
 def run_loo(X_train, y_train, y_train_pred, best_gb_model, model_type, model_num):
     # start the leave one out analysis
-    loo_mae_scores = []
-    loo_rmse_scores = []
-
     ytests = []
     ypreds = []
 
@@ -73,25 +70,25 @@ def run_loo(X_train, y_train, y_train_pred, best_gb_model, model_type, model_num
         ytests += list(y_test_loo)
         ypreds += list(y_pred_loo)
 
-        mae = mean_absolute_error(y_test_loo, y_pred_loo)
-        rmse = root_mean_squared_error(y_test_loo, y_pred_loo)
-        loo_mae_scores.append(mae)
-        loo_rmse_scores.append(rmse)
+    # aggregate over the pooled LOO predictions: averaging per-point "RMSE" values
+    # collapses to the absolute error (i.e. MAE), so compute RMSE from all errors at once
+    loo_rmse = root_mean_squared_error(ytests, ypreds)
+    loo_mae = mean_absolute_error(ytests, ypreds)
 
-    print(f"Leave one out MAE: {np.mean(loo_mae_scores):.2f}")
-    print(f"Leave one out RMSE: {np.mean(loo_rmse_scores):.2f}")
+    print(f"Leave one out MAE: {loo_mae:.2f}")
+    print(f"Leave one out RMSE: {loo_rmse:.2f}")
 
     plt.plot([min(y_train), max(y_train)], [min(y_train), max(y_train)], color='black')
     plt.xlabel("True LL")
     plt.ylabel("Predicted LL")
-    plt.title(f"LOO RMSE: {np.mean(loo_rmse_scores):.4f}, LOO MAE: {np.mean(loo_mae_scores):.4f}")
+    plt.title(f"LOO RMSE: {loo_rmse:.4f}, LOO MAE: {loo_mae:.4f}")
     plt.legend()
     plt.grid()
 
     plt.tight_layout()
     plt.savefig(MODELS_DIR / f"{model_type}-{model_num}_LOO.png")
 
-    return np.mean(loo_rmse_scores), np.mean(loo_mae_scores)
+    return loo_rmse, loo_mae
 
 
 def run_kfold(X_train, y_train, best_gb_model, model_type, model_num):
@@ -135,7 +132,8 @@ def run_kfold(X_train, y_train, best_gb_model, model_type, model_num):
     plt.tight_layout()
     plt.savefig(MODELS_DIR / f"{model_type}-{model_num}_KFOLD.png")
 
-    return np.array(rmses).mean(), np.array(maes).mean()
+    # also return the fold-to-fold RMSE spread as a stability measure for model ranking
+    return np.array(rmses).mean(), np.array(rmses).std(), np.array(maes).mean()
 
 def main():
     start_time = time.time()
@@ -204,7 +202,7 @@ def main():
         print(f"\nLeave one out RMSE: {loo_rmse:.2f}, Leave one out MAE: {loo_mae:.2f}")
 
         # run the k-fold cross validation analysis for the best model
-        kfold_rmse, kfold_mae = run_kfold(X_train_sc, y_train, mlr_model, model_type, model_num)
+        kfold_rmse, kfold_rmse_std, kfold_mae = run_kfold(X_train_sc, y_train, mlr_model, model_type, model_num)
         print(f"k-Fold Cross Validation RMSE: {kfold_rmse:.2f}, k-Fold Cross Validation MAE: {kfold_mae:.2f}\n")
 
         # store the results for the best model
@@ -221,6 +219,7 @@ def main():
             "loo_rmse": loo_rmse,
             "loo_mae": loo_mae,
             "kfold_rmse": kfold_rmse,
+            "kfold_rmse_std": kfold_rmse_std,
             "kfold_mae": kfold_mae
         })
 
