@@ -164,7 +164,7 @@ def planarity_persistence_length(path_to_data, features_df) -> pd.DataFrame:
 def main():
     DATA_DIR = Path("./data")
 
-    df = generate_dataframe(DATA_DIR / 'computed_LL.txt')
+    df = generate_dataframe(DATA_DIR / 'all_repeat_unit_combinations.txt')
 
     dipoles = read_features(DATA_DIR / 'dipole.txt')
     flatness = read_features(DATA_DIR / 'flatness.txt')
@@ -179,8 +179,8 @@ def main():
     df["Hole_Tunneling_Barrier"] = df['Monomer_List'].apply(lambda x: hole_tunneling_barrier(x, homo))
     df["Through_Bond_Coupling"] = df['Monomer_List'].apply(lambda x: through_bond_coupling(x, transmissions))
 
-    df = planarity_persistence_length(DATA_DIR / "LPP.txt", df)
-    df.to_csv(DATA_DIR / "cleaned_data.csv", index=False)
+    df = planarity_persistence_length(DATA_DIR / "LPP_all_combinations.txt", df)
+    df.to_csv(DATA_DIR / "cleaned_data_for_prediction.csv", index=False)
 
 
 if __name__ == "__main__":
