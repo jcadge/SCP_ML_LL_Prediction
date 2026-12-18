@@ -2,7 +2,7 @@
 
 This repository contains the data-processing, machine-learning, uncertainty-analysis, prediction, and optimization workflow used to study and predict polymer repeat-unit properties.
 
-The primary target is **LL**, a limiting length/property reported in `data/computed_LL.txt`. The code:
+The primary target is **LL**, reported in `data/computed_LL.txt`. The code:
 
 1. converts monomer-level descriptors into repeat-unit features;
 2. creates train, validation, and test splits;
@@ -148,9 +148,9 @@ Output:
 
 - `data/cleaned_data_for_prediction.csv`
 
-The script does not add `LL` values to the combinatorial library because those values are predictions rather than measured values.
+The script does not add `LL` values to the combinatorial library because those values are predictions rather than calculated values.
 
-For the training set, `data/computed_LL.txt` supplies measured/known LL values and `data/cleaned_data.csv` is the prepared training table with derived descriptor columns.
+For the training set, `data/computed_LL.txt` supplies calculated/known LL values and `data/cleaned_data.csv` is the prepared training table with derived descriptor columns.
 
 ### D. Create splits and feature sets
 
@@ -294,7 +294,7 @@ Because the optimization is descriptor-space optimization rather than a chemical
 
 | File | Description |
 |---|---|
-| `data/computed_LL.txt` | Training repeat units and measured/computed LL values |
+| `data/computed_LL.txt` | Training repeat units and calculated LL values |
 | `data/all_repeat_unit_combinations.txt` | Candidate repeat units as colon-separated identifiers |
 | `data/HOMO.txt` | Monomer HOMO values |
 | `data/dipole.txt` | Monomer dipole values |
