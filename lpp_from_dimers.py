@@ -1,3 +1,5 @@
+import os
+import multiprocessing as mp
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
@@ -152,21 +154,38 @@ def compute_lpp_for_polymer(name, DATA_DIR, degree=10, plot=False):
 # ---------------------------------------------------
 
 DATA_DIR = Path("data")
-dataset_file = DATA_DIR / "computed_LL.txt"
+dataset_file = DATA_DIR / "all_repeat_unit_combinations.txt"
 
 flatness_dir = "flatness"  # Define the flatness directory name
 
-LPP = {}
-with open(dataset_file, 'r') as f:
-    for line in f:
-        if ':' in line:
-            name = line.split(':')[0].strip()
-            try:
-                LPP[name] = compute_lpp_for_polymer(name, DATA_DIR)
-                print(f"{name}: {LPP[name]:.3f}")
-            except Exception as e:
-                print(f"Skipping {name}: {e}")
 
-with open(DATA_DIR / "LPP.txt", 'w') as f:
-    for name, lpp in LPP.items():
-        f.write(f"{name}: {lpp:.3f}\n")
+def _compute_one(name):
+    """Module-level worker so it can be pickled and run in a separate process."""
+    try:
+        return name, compute_lpp_for_polymer(name, DATA_DIR), None
+    except Exception as e:
+        return name, None, str(e)
+
+
+if __name__ == "__main__":
+    names = []
+    with open(dataset_file, 'r') as f:
+        for line in f:
+            if ':' in line:
+                names.append(line.split(':')[0].strip())
+
+    n_workers = os.cpu_count() or 1
+    chunksize = max(1, len(names) // (n_workers * 20))
+
+    LPP = {}
+    with mp.Pool(processes=n_workers) as pool:
+        for name, lpp, err in pool.imap(_compute_one, names, chunksize=chunksize):
+            if err is None:
+                LPP[name] = lpp
+                print(f"{name}: {lpp:.3f}")
+            else:
+                print(f"Skipping {name}: {err}")
+
+    with open(DATA_DIR / "LPP_all_combinations.txt", 'w') as f:
+        for name, lpp in LPP.items():
+            f.write(f"{name}: {lpp:.3f}\n")
